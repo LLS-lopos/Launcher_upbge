@@ -2,7 +2,7 @@
 # le moteur
 # encoder les données de projets
 # créer un lanceur avec décodeur
-# choisir l'enplacement de l'export des porjets
+# choisir l'emplacement de l'export des projets
 from PySide6.QtWidgets import (QWidget, QLabel, QLineEdit
 , QFileDialog, QPushButton, QComboBox, QGridLayout, QMessageBox)
 from PySide6.QtCore import (QSize, Slot, Qt)
@@ -111,8 +111,8 @@ class Exportation(QWidget):
             lanceur = "blenderplayer.exe"
         elif nom_moteur in ["Windows-Range"]:
             lanceur = "RangeRuntime.exe"
-        self.copi_element(projet, moteur, destination, lanceur)
-        self.lanceurDeJeuSimple(projet, destination, lanceur)
+        check_moteur = self.copi_element(projet, moteur, destination, lanceur)
+        self.lanceurDeJeuSimple(projet, destination, lanceur, check_moteur)
         self.destroy() # Fermer la fenêtre
 
     @Slot()
@@ -137,56 +137,62 @@ class Exportation(QWidget):
         """
         # Créer le dossier de destination pour le projet exporté
         dos_projet = (sortie / projet.name)
+        dos_moteur = (sortie / "_engine")
+        new_dossier = (dos_moteur / moteur.name)
+        new_moteur = f"engine-{str(moteur.name).split('-')[-1]}"
+        base_moteur = str(moteur.name).split('-')[:-1]
+
         if not (sortie/projet.name).exists(): (sortie/projet.name).mkdir(exist_ok=True)
+        if not dos_moteur.exists(): dos_moteur.mkdir(exist_ok=True)
 
         # 1. Copier tout le contenu du projet vers le dossier de destination
         if platform.system() == "Windows": run(["xcopy", (projet / "data"), dos_projet], check=True)
         else: run(["cp", "-r", (projet / "data"), dos_projet], check=True)
-            
 
-        # 2. Réorganiser la structure du projet:
-        #    - Supprimer l'ancien dossier 'data' s'il existe
-        #    - Renommer le dossier du projet en 'data' pour la structure standard UPBGE
-        """if (dos_projet / "data").exists():
-            run(["rm", "-rf", (dos_projet / "data")], check=True)
-        run(["mv", (dos_projet / projet.name), (dos_projet / "data")], check=True)"""
+        # 2. ajuster le nom du moteur en fonction de l'exécutable utilisez
+        if base_moteur[0] == "Linux":
+            new_moteur = new_moteur+"L"
+        elif base_moteur[0] == "Windows":
+            new_moteur = new_moteur + "W"
 
-        # 3. Copier le moteur de jeu dans le dossier du projet
-        if platform.system() == "Windows": run(["xcopy", moteur, dos_projet], check=True)
-        else: run(["cp", "-r", moteur, dos_projet], check=True)
-        new_dossier = (dos_projet / moteur.name)
-        
-        # 4. Nettoyer les fichiers inutiles du moteur:
-        #    - Garder uniquement l'exécutable spécifié
-        #    - Pour Windows, conserver les .dll nécessaires
-        for i in new_dossier.iterdir():
-            if i.is_file():
-                if i.name != executable:
-                    if executable in ["RangeRuntime", "RangeRuntime.exe"]: print("tous concerver")
-                    elif executable in ["blenderplayer.exe"]:
-                        if not i.name.endswith(".dll"):
-                            if platform.system() == "Windows": run(["del", i], check=True)     
-                            else: run(["rm", i], check=True)                        
-                    else: 
-                        try:
-                            run(["rm", i], check=True)
-                        except: pass
-        addons = list(new_dossier.glob('**/scripts'))
-        if addons:  # Vérifier si le dossier scripts existe
-            for i in addons[0].iterdir():
-                if i.is_dir():
-                    if i.name not in ["bge", "freestyle", "modules"]:
-                        if platform.system() == "Windows": run(["rmdir", "/s", "/q", i], check=True)
-                        else: run(["rm", "-rf", i], check=True)
-        
-        # 6. Renommer le dossier du moteur en 'engine' pour la structure standard
-        if (dos_projet / "engine").exists():
-            if platform.system() == "Windows": run(["rmdir", "/s", "/q", (dos_projet / "engine")], check=True)
-            else: run(["rm", "-rf", (dos_projet / "engine")], check=True)
-        if platform.system() == "Windows": run(["MOVE", new_dossier, (new_dossier.parent / "engine")], check=True)
-        else: run(["mv", new_dossier, (new_dossier.parent / "engine")], check=True)
+        # 3. Vérifier l'existance du moteur dans "_engine":
+        if not (dos_moteur / new_moteur).exists():
+            # 4. Copier le moteur de jeu dans le dossier du projet
+            if platform.system() == "Windows": run(["xcopy", moteur, dos_moteur], check=True, shell=True)
+            else: run(["cp", "-r", moteur, dos_moteur], check=True)
 
-    def lanceurDeJeuSimple(self, jeu, sortie, executable):
+            # 5. Nettoyer les fichiers inutiles du moteur:
+            #    - Garder uniquement l'exécutable spécifié
+            #    - Pour Windows, conserver les .dll nécessaires
+            for i in new_dossier.iterdir():
+                if i.is_file():
+                    if i.name != executable:
+                        if executable in ["RangeRuntime", "RangeRuntime.exe"]: pass
+                        elif executable in ["blenderplayer.exe"]:
+                            if not i.name.endswith(".dll"):
+                                if platform.system() == "Windows": run(["del", i], check=True, shell=True)
+                                else: run(["rm", i], check=True)
+                        else:
+                            try:
+                                run(["rm", i], check=True)
+                            except: pass
+            addons = list(new_dossier.glob('**/scripts'))
+            if addons:  # Vérifier si le dossier scripts existe
+                for i in addons[0].iterdir():
+                    if i.is_dir():
+                        if i.name not in ["bge", "freestyle", "modules"]:
+                            if platform.system() == "Windows": run(["rmdir", "/s", "/q", i], check=True, shell=True)
+                            else: run(["rm", "-rf", i], check=True)
+
+            # 6. Renommer le dossier du moteur en 'engine' pour la structure standard
+            #if (dos_moteur / new_moteur).exists():
+            #    if platform.system() == "Windows": run(["rmdir", "/s", "/q", (dos_moteur / new_moteur)], check=True)
+            #    else: run(["rm", "-rf", (dos_moteur / new_moteur)], check=True)
+            if platform.system() == "Windows": run(["MOVE", new_dossier, (new_dossier.parent / new_moteur)], check=True, shell=True)
+            else: run(["mv", new_dossier, (new_dossier.parent / new_moteur)], check=True)
+        return new_moteur
+
+    def lanceurDeJeuSimple(self, jeu, sortie, executable, moteur):
         """
         Crée un script shell pour lancer le jeu exporté.
         
@@ -222,7 +228,7 @@ class Exportation(QWidget):
                 f.write('cd "$DIR" || exit 1\n\n')
                 
                 f.write("# Chemins des fichiers\n")
-                f.write('MOTEUR="$DIR/engine/' + executable + '"\n')
+                f.write('MOTEUR="$DIR/../_engine/' + moteur + '/' + executable + '"\n')
                 f.write('FICHIER="$DIR/' + data_path + '"\n')
                 f.write('DOSSIER_DONNEES="$DIR/data"\n\n')
                 
@@ -236,7 +242,7 @@ class Exportation(QWidget):
                 f.write('echo "Exécution de: $MOTEUR $FICHIER"\n\n')
                 
                 f.write('# Définir le chemin des bibliothèques\n')
-                f.write('export LD_LIBRARY_PATH="$DIR/engine/lib:$LD_LIBRARY_PATH"\n\n')
+                f.write('export LD_LIBRARY_PATH="$DIR/../_engine/' + moteur + '/lib:$LD_LIBRARY_PATH"\n\n')
                 
                 f.write('# Fonction pour convertir les chemins Linux en chemins Windows pour Wine\n')
                 f.write('wine_path() {\n')
@@ -301,7 +307,7 @@ class Exportation(QWidget):
                 f.write(f"setlocal enabledelayedexpansion\n\n")
                 f.write(f":: Configuration\n")
                 f.write(f"set DIR=%~dp0\n")
-                f.write(f"set MOTEUR=%DIR%engine\\{executable}\n")
+                f.write(f"set MOTEUR=%DIR%..\\_engine\\{moteur}\\{executable}\n")
                 f.write(f"set FICHIER=%DIR%{data_path}\n\n")
                 f.write(f":: Vérifier que les fichiers existent\n")
                 f.write(f'if not exist "%MOTEUR%" (\n')
