@@ -136,9 +136,7 @@ class Lblend(QWidget):
             pass
 
     def charger_tableau(self):
-        while self.tableau.count() > 0:
-            self.tableau.removeTab(0)
-
+        wanted = []
         for (liste, page, nom) in [
             (self.lister_blend_range, self.p_blend_range, "Blend/Range"),
             (self.lister_texte, self.p_texte, "Texte"),
@@ -149,7 +147,18 @@ class Lblend(QWidget):
             (self.lister_font, self.p_font, "Font"),
         ]:
             if liste:
-                self.tableau.addTab(page, QIcon(""), nom)
+                wanted.append((page, nom))
+
+        current = [self.tableau.widget(i) for i in range(self.tableau.count())]
+        wanted_pages = [p for p, _ in wanted]
+        if current == wanted_pages: return
+
+        self.tableau.blockSignals(True)
+        while self.tableau.count() > 0: self.tableau.removeTab(0)
+        for page, nom in wanted:
+            self.tableau.addTab(page, QIcon(""), nom)
+        self.tableau.blockSignals(False)
+
 
     def charger_blend(self):
         projet = None

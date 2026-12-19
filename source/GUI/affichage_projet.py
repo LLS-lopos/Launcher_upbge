@@ -17,14 +17,14 @@ class Affichage_projet(QWidget):
     def __init__(self):
         super().__init__()
         self.list_img = []
-        self.old_global = None  # Pour stocker la valeur précédente de f_global
+        self.old_global = charger("global")  # Pour stocker la valeur précédente de f_global
 
         # Créer un QVBoxLayout pour contenir la mise en page
         self.affiche = QVBoxLayout()
 
         self.area = QScrollArea()
         self.area.setWidgetResizable(True)
-        self.area.setLayout(self.affiche)
+        #self.area.setLayout(self.affiche)
 
         # Créer un widget conteneur pour le QScrollArea
         container_widget = QWidget()

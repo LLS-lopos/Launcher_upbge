@@ -26,6 +26,7 @@ class Projet(QWidget):
         super().__init__()
         self.save = save
         self.lblend = None
+        self.page_arbo = None
         self.data = None
         self.projets = None
         self.h_layout = QHBoxLayout()
@@ -153,14 +154,14 @@ class Projet(QWidget):
         self.layout.addWidget(scrol)
 
     def page_tableau(self):
-        self.tableau.clear()
-
+        #self.tableau.clear()
         if self.lblend is None:
             self.lblend = Lblend(self.save)
-        self.tableau.addTab(self.lblend, "Fichier")
+            self.tableau.addTab(self.lblend, "Fichier")
 
-        self.page_arbo = DosStructure()
-        self.tableau.addTab(self.page_arbo, "Arborescence")
+        if self.page_arbo is None:
+            self.page_arbo = DosStructure()
+            self.tableau.addTab(self.page_arbo, "Arborescence")
 
     @Slot()
     def supprimer_projet(self, valeur):
@@ -191,7 +192,7 @@ class Projet(QWidget):
         info = {"p_actif": str(valeur)}
         with open((config / global_json), "w", encoding="utf-8") as f:
             json.dump(info, f, indent=4)
-        self.page_tableau()
+        #self.page_tableau()
 
     @Slot()
     def test_le_projet(self, valeur):
