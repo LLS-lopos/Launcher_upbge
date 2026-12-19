@@ -6,8 +6,8 @@
 - [x] dossier d'export 
 - [x] dimension de fenêtre
 - [x] plein écran
-- [X] utilisation d'un éditeur externe (VSC, Codium, PyCharm, etc.)
-- [ ] dossier moteur-de-jeu-partager pour l'exécution des projets exporté
+- [x] utilisation d'un éditeur externe (VSC, Codium, PyCharm, etc.)
+- [x] dossier moteur-de-jeu-partager pour l'exécution des projets exporté (dans le dossier export sous _engine)
 
 ## Affichage Fichier
 
@@ -49,6 +49,6 @@
 - [ ] compression de projet/package prêt pour distribution (simple)
 - [ ] encodage/décodage des éléments de projet (pour la partie exportation de projet)
 - [x] utilisation de version de blender custom (de son choix exemple 3.6 ou 2.9)
-- [ ] Dossier Moteur Commun pour les projets exporté
+- [x] Dossier Moteur Commun pour les projets exporté
 - [ ] Archivage de projet selon les versions du projet (dossier spécialement dédier)
 - [x] Le programme doit dès le démarrage récupérer les données des fichiers Json et les créer seulement si elle n'existe pas en vérifiant que les clés soient présente dans les fichiers de sauvegarde. 
